@@ -1,0 +1,34 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Mechanized AnTT formal verification suite for rattle-rand (dimension, window & partition conservation).
+from std.Nat use add-sub_cancel, add-sub_cancel_left, add-sub_of_le, add_assoc, le_trans, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from std.Path use ◌≡◌
+
+pub record WindowSplit : Type 0 where
+  pub left_len : ℕ
+  pub right_len : ℕ
+
+unfoldable pub total_samples : WindowSplit → ℕ
+total_samples w = w.left_len + w.right_len
+
+pub theorem_strip_right :
+    (w : WindowSplit) → total_samples w - w.right_len ≡ w.left_len
+unfolding total_samples
+theorem_strip_right w = add-sub_cancel w.left_len w.right_len
+
+pub theorem_strip_left :
+    (w : WindowSplit) → total_samples w - w.left_len ≡ w.right_len
+unfolding total_samples
+theorem_strip_left w = add-sub_cancel_left w.left_len w.right_len
+
+pub theorem_budget_conservation :
+    (total used : ℕ) → used ≤ total → used + (total - used) ≡ total
+theorem_budget_conservation _ _ h = add-sub_of_le h
+
+pub theorem_bound_monotonic :
+    (a b c : ℕ) → a ≤ b → b ≤ c → a ≤ c
+theorem_bound_monotonic _ _ _ h1 h2 = le_trans h1 h2
+
+pub theorem_batch_assoc :
+    (a b c : ℕ) → (a + b) + c ≡ a + (b + c)
+theorem_batch_assoc a b c = add_assoc a b c
